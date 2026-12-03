@@ -54,7 +54,10 @@ Search for `REPLACE_ME` in `index.html`. There are eight marked links:
 
 Replace each anchor's `href` with your real URL. The five new project links intentionally use the reserved `example.com` domain, not an assumed live site. Original project links are unchanged.
 
-After replacing URLs, remove the `placeholder-note` spans from new project cards, remove the “Replace profile URL”/“Replace portfolio URL” detail spans, update placeholder wording in `aria-label` and `title` attributes, and remove “placeholder links” from the profile section subtitle. Keep the descriptive link labels and new-tab notices.
+After replacing URLs, update placeholder wording in `aria-label` and `title`
+attributes, and remove “Replace profile URL”/“Replace portfolio URL” detail
+spans and the “placeholder links” wording from the profile section subtitle.
+Keep the descriptive link labels and new-tab notices.
 
 The portfolio now contains nine project cards. The Skills section also includes .NET, C#, MVC, Microservices, CodeIgniter, and ABDM integrations to reflect the additional project stacks. Existing employment details and the supplied résumé PDF have not been changed.
 
