@@ -104,6 +104,15 @@ A layered `premium` style block (after `motion-and-glass`, so it wins the cascad
 - **Contact:** soft-glow top hairline and ambient orb on the panel, contact links as glass mini-cards that slide on hover, larger inputs with a focus ring.
 - **Micro-interactions:** header gains a shadow after scrolling, gradient nav underline, button press feedback, staggered mobile-menu entrance, and scroll reveals now include a soft focus (blur) pull.
 - **Squish switch theme toggle:** the old moon/sun button is now a vanilla port of React Bits' [SquishSwitch](https://reactbits.dev/micro/squish-switch) — a 76×38 switch with rubber-band thumb physics (settle spring with overshoot, velocity-driven stretch up to 36%, hover swell 1.035), drag-to-flip past the middle, tap slop, Escape-to-cancel, and a moon→sun crossfade inside the thumb. Colors are the component defaults (`#27272a`/`#f5f5f5` track, `#4e4e51`/`#27272a` thumb, 320 ms color fade); it keeps `role="switch"` + `aria-checked`, jumps instantly and never stretches under reduced motion, and no React or motion library was added — the springs are integrated in plain JS.
+
+## Tech stack marquee
+
+A running tech-stack carousel sits between the hero and the About section, replacing the small static hero stack list:
+
+- Two counter-scrolling rows of pill chips: PHP, Laravel, WordPress, JavaScript, React.js / Shopify, HTML5, CSS, MySQL, PostgreSQL — official Simple Icons brand paths inlined as SVG (no icon fonts or external requests).
+- Icons use each brand's color with a soft matching glow; chips use the theme surface tokens so both light and dark mode stay coherent (JavaScript, React, and CSS get lighter tones in dark mode for contrast).
+- The track is cloned by JS into two identical halves so the `translateX(-50%)` keyframe loops seamlessly at any viewport width; chips pause on hover and lift with the standard card hover treatment.
+- The static set stays readable without JavaScript; clones are `aria-hidden`. Under reduced motion there is no animation and the rows scroll horizontally instead. The strip respects both themes, masks its edges so chips fade in/out gracefully, and re-clones on resize.
 - **Fixes:** the "Services" nav link now targets the real filter grid (`id="services"`), the merged experience bullet was split into two, a missing space in the diploma line was fixed, and ~110 lines of dead CSS from the old olive/green design were removed.
 
 All additions respect reduced motion, both themes, print styles, keyboard focus, and the no-build/no-external-dependency constraints.
