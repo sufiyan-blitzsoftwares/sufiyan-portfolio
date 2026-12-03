@@ -105,6 +105,16 @@ A layered `premium` style block (after `motion-and-glass`, so it wins the cascad
 - **Micro-interactions:** header gains a shadow after scrolling, gradient nav underline, button press feedback, staggered mobile-menu entrance, and scroll reveals now include a soft focus (blur) pull.
 - **Squish switch theme toggle:** the old moon/sun button is now a vanilla port of React Bits' [SquishSwitch](https://reactbits.dev/micro/squish-switch) — a 76×38 switch with rubber-band thumb physics (settle spring with overshoot, velocity-driven stretch up to 36%, hover swell 1.035), drag-to-flip past the middle, tap slop, Escape-to-cancel, and a moon→sun crossfade inside the thumb. Colors are the component defaults (`#27272a`/`#f5f5f5` track, `#4e4e51`/`#27272a` thumb, 320 ms color fade); it keeps `role="switch"` + `aria-checked`, jumps instantly and never stretches under reduced motion, and no React or motion library was added — the springs are integrated in plain JS.
 
+## Cursor FX
+
+On fine-pointer devices (mouse/pen, no reduced motion) the native cursor is replaced by a layered, theme-matched effect:
+
+- **Precision dot** — a small cyan dot locked to the pointer position, so accuracy is never lost.
+- **Springy halo ring** — a translucent ring using `--accent`/`--glow` tokens trails the pointer on a damped spring (damping ratio 0.82, subtle overshoot). It swells over links, buttons, and tech chips, collapses to a beam shape over text fields, and squashes on press.
+- **Ambient glow** — a large, slow-following radial glow in the theme blue adds depth without washing out text.
+- **Bubble trail** — translucent blue/cyan bubbles (white highlight, glassy inset) spawn while the cursor moves, drift upward and pop; clicking bursts a small cluster. Bubbles are capped (26 alive), removed on `animationend`, and animate only `transform`/`opacity`.
+- The native cursor returns over form fields, the effect fades out when the pointer leaves the window, everything is skipped on touch devices, and toggling reduced motion mid-session tears the effect down and restores the native cursor (CSS fallback included). No elements are added to the DOM until the effect initializes.
+
 ## Tech stack marquee
 
 A running tech-stack carousel sits between the hero and the About section, replacing the small static hero stack list:
