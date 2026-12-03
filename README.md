@@ -54,14 +54,17 @@ Search for `REPLACE_ME` in `index.html`. There are eight marked links:
 
 Replace each anchor's `href` with your real URL. The five new project links intentionally use the reserved `example.com` domain, not an assumed live site. Original project links are unchanged.
 
-After replacing URLs, remove the `placeholder-note` spans from new project cards, remove the “Replace profile URL”/“Replace portfolio URL” detail spans, update placeholder wording in `aria-label` and `title` attributes, and remove “placeholder links” from the profile section subtitle. Keep the descriptive link labels and new-tab notices.
+After replacing URLs, update placeholder wording in `aria-label` and `title`
+attributes, and remove “Replace profile URL”/“Replace portfolio URL” detail
+spans and the “placeholder links” wording from the profile section subtitle.
+Keep the descriptive link labels and new-tab notices.
 
 The portfolio now contains nine project cards. The Skills section also includes .NET, C#, MVC, Microservices, CodeIgniter, and ABDM integrations to reflect the additional project stacks. Existing employment details and the supplied résumé PDF have not been changed.
 
 
 ## Electric blue/cyan redesign
 - Light mode uses cool white surfaces and electric-blue accents; dark mode uses midnight navy and cyan/blue accents.
-- The header theme button works on mobile and desktop, initially follows the operating system, and remembers a visitor’s choice in localStorage when available. It also works when storage is blocked.
+- **Header theme control:** a squishy spring-animated switch in the header (moon → sun). It works on mobile and desktop, supports drag and keyboard, initially follows the operating system, and remembers a visitor’s choice in localStorage when available. It also works when storage is blocked.
 - Blue/cyan hover treatments, animated button highlights, card elevation, and icon interactions are included. Floating hero labels and one-time scroll reveals respect the visitor’s reduced-motion preference. Touch devices do not rely on hover effects.
 - Responsive layouts were checked at 320, 375, 390, 430, 740, 768, 820, 1024, 1280, 1440, and 1920 CSS pixels in both light and dark mode. No horizontal page overflow was found in these tests.
 
@@ -86,3 +89,21 @@ The `motion-and-glass` style block contains the latest effects:
 Decorative animations run continuously by default, with no pause/play button or saved pause state. Operating-system reduced-motion settings are still respected. Content stays visible with reduced motion enabled or JavaScript disabled. The spotlight is limited to fine-pointer devices; animation frames are scheduled only on pointer movement.
 
 Test coverage includes real delayed-image loading and skeleton cleanup, continuous animation, reduced motion, theme persistence, navigation, the contact form, and no-JavaScript visibility.
+
+
+## Premium UI pass
+
+A layered `premium` style block (after `motion-and-glass`, so it wins the cascade) plus small script additions sharpen the whole page while keeping the electric blue/cyan identity:
+
+- **Indexed sections:** every section eyebrow now carries a numbered gradient chip (01–05), and one keyword per heading uses the animated blue→cyan gradient text treatment.
+- **Stats:** the About metrics are compact gradient cards whose numbers count up once when scrolled into view (numbers stay final without JavaScript and with reduced motion).
+- **Experience:** company monogram chip, a live green pulse on "PRESENT", and numbered point markers instead of arrows.
+- **Skills & profiles:** letter icons replaced with inline SVG icons inside gradient chips (all inline, still no external assets).
+- **Projects:** cursor-following spotlight on cards, faint texture grid in each project's artwork, and the artwork title slides on hover.
+- **Service filters:** pressed state gains a gradient background and a filled gradient icon chip.
+- **Contact:** soft-glow top hairline and ambient orb on the panel, contact links as glass mini-cards that slide on hover, larger inputs with a focus ring.
+- **Micro-interactions:** header gains a shadow after scrolling, gradient nav underline, button press feedback, staggered mobile-menu entrance, and scroll reveals now include a soft focus (blur) pull.
+- **Squish switch theme toggle:** the old moon/sun button is now a vanilla port of React Bits' [SquishSwitch](https://reactbits.dev/micro/squish-switch) — a 76×38 switch with rubber-band thumb physics (settle spring with overshoot, velocity-driven stretch up to 36%, hover swell 1.035), drag-to-flip past the middle, tap slop, Escape-to-cancel, and a moon→sun crossfade inside the thumb. Colors are the component defaults (`#27272a`/`#f5f5f5` track, `#4e4e51`/`#27272a` thumb, 320 ms color fade); it keeps `role="switch"` + `aria-checked`, jumps instantly and never stretches under reduced motion, and no React or motion library was added — the springs are integrated in plain JS.
+- **Fixes:** the "Services" nav link now targets the real filter grid (`id="services"`), the merged experience bullet was split into two, a missing space in the diploma line was fixed, and ~110 lines of dead CSS from the old olive/green design were removed.
+
+All additions respect reduced motion, both themes, print styles, keyboard focus, and the no-build/no-external-dependency constraints.
