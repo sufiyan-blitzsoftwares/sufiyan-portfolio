@@ -3418,6 +3418,179 @@
           display: none !important;
         }
       }
+
+      /* Cursor FX: precise dot + springy halo + ambient glow + bubble trail.
+         Elements are created by JS only for fine pointers when motion is allowed. */
+      #cursor-glow,
+      #cursor-dot,
+      #cursor-ring,
+      .cursor-bubble {
+        position: fixed;
+        top: 0;
+        left: 0;
+        pointer-events: none;
+      }
+      #cursor-glow {
+        width: 520px;
+        height: 520px;
+        margin: -260px 0 0 -260px;
+        border-radius: 50%;
+        background: radial-gradient(circle, var(--glow), transparent 65%);
+        opacity: 0;
+        transition: opacity 0.5s;
+        z-index: 3;
+        will-change: transform;
+      }
+      #cursor-ring {
+        width: 34px;
+        height: 34px;
+        margin: -17px 0 0 -17px;
+        opacity: 0;
+        transition: opacity 0.3s;
+        z-index: 129;
+        will-change: transform;
+      }
+      .cursor-ring-inner {
+        display: block;
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        border: 1.5px solid var(--accent);
+        background: var(--glow);
+        box-shadow:
+          0 0 16px var(--glow),
+          inset 0 0 10px var(--glow);
+        transition:
+          transform 0.3s ease,
+          border-color 0.3s,
+          background-color 0.3s,
+          opacity 0.3s;
+      }
+      #cursor-ring[data-mode="hover"] .cursor-ring-inner {
+        transform: scale(1.5);
+        background: rgba(32, 210, 237, 0.12);
+      }
+      #cursor-ring[data-mode="text"] .cursor-ring-inner {
+        transform: scale(0.45, 1.2);
+        border-radius: 5px;
+      }
+      #cursor-ring.is-press .cursor-ring-inner {
+        transform: scale(0.78);
+      }
+      #cursor-dot {
+        width: 7px;
+        height: 7px;
+        margin: -3.5px 0 0 -3.5px;
+        opacity: 0;
+        transition: opacity 0.3s;
+        z-index: 130;
+        will-change: transform;
+      }
+      .cursor-dot-inner {
+        display: block;
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        background: radial-gradient(
+          circle at 35% 32%,
+          #7fe9f8,
+          #20d2ed 60%,
+          #1b8fd8
+        );
+        box-shadow:
+          0 0 9px rgba(32, 210, 237, 0.85),
+          0 0 2.5px rgba(33, 117, 255, 0.9);
+        transition:
+          transform 0.25s,
+          opacity 0.3s;
+      }
+      #cursor-dot[data-mode="text"] .cursor-dot-inner {
+        opacity: 0.4;
+        transform: scale(0.72);
+      }
+      #cursor-dot.is-press .cursor-dot-inner {
+        transform: scale(1.45);
+      }
+      #cursor-glow.is-on,
+      #cursor-ring.is-on,
+      #cursor-dot.is-on {
+        opacity: 1;
+      }
+      .cursor-bubble {
+        z-index: 128;
+        border-radius: 50%;
+        opacity: 0;
+        background: radial-gradient(
+          circle at 32% 30%,
+          rgba(255, 255, 255, 0.9),
+          rgba(255, 255, 255, 0.12) 36%,
+          rgba(33, 117, 255, 0.4) 60%,
+          rgba(33, 117, 255, 0.05) 78%
+        );
+        box-shadow: inset 0 0 4px rgba(32, 210, 237, 0.35);
+        animation: bubble-rise var(--bub-dur, 0.95s)
+          cubic-bezier(0.2, 0.55, 0.45, 1) forwards;
+        will-change: transform, opacity;
+      }
+      .cursor-bubble--cyan {
+        background: radial-gradient(
+          circle at 32% 30%,
+          rgba(255, 255, 255, 0.9),
+          rgba(255, 255, 255, 0.12) 36%,
+          rgba(32, 210, 237, 0.42) 60%,
+          rgba(32, 210, 237, 0.05) 78%
+        );
+      }
+      @keyframes bubble-rise {
+        0% {
+          opacity: 0;
+          transform: translate3d(var(--bub-x), var(--bub-y), 0) scale(0.35);
+        }
+        15% {
+          opacity: var(--bub-op, 0.6);
+        }
+        100% {
+          opacity: 0;
+          transform: translate3d(
+              calc(var(--bub-x) + var(--bub-dx, 0px)),
+              calc(var(--bub-y) - var(--bub-rise, 24px)),
+              0
+            )
+            scale(1.05);
+        }
+      }
+      html.cursor-fancy {
+        cursor: none;
+      }
+      html.cursor-fancy body *:not(input):not(textarea):not(select) {
+        cursor: none !important;
+      }
+      html.cursor-fancy input,
+      html.cursor-fancy textarea,
+      html.cursor-fancy select {
+        cursor: auto;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #cursor-glow,
+        #cursor-ring,
+        #cursor-dot,
+        .cursor-bubble {
+          display: none !important;
+        }
+        html.cursor-fancy,
+        html.cursor-fancy body,
+        html.cursor-fancy body * {
+          cursor: auto !important;
+        }
+      }
+      @media print {
+        #cursor-glow,
+        #cursor-ring,
+        #cursor-dot,
+        .cursor-bubble {
+          display: none !important;
+        }
+      }
     </style>
   </head>
   <body>
@@ -5153,6 +5326,192 @@
         });
         motionPreference.addEventListener("change", (event) => {
           if (!event.matches) marqueeTracks.forEach(buildMarquee);
+        });
+      }
+
+      // Cursor FX: precise dot, springy halo, ambient glow, bubble trail.
+      // Fine pointers with motion allowed only; touch and reduced motion keep native behavior.
+      if (precisePointer.matches && !motionPreference.matches) {
+        const fxGlow = document.createElement("div");
+        const fxRing = document.createElement("div");
+        const fxDot = document.createElement("div");
+        fxGlow.id = "cursor-glow";
+        fxRing.id = "cursor-ring";
+        fxDot.id = "cursor-dot";
+        fxRing.innerHTML = '<span class="cursor-ring-inner"></span>';
+        fxDot.innerHTML = '<span class="cursor-dot-inner"></span>';
+        [fxGlow, fxRing, fxDot].forEach((el) => {
+          el.setAttribute("aria-hidden", "true");
+          document.body.appendChild(el);
+        });
+
+        const fx = {
+          x: -100,
+          y: -100,
+          rx: -100,
+          ry: -100,
+          vrx: 0,
+          vry: 0,
+          gx: -100,
+          gy: -100,
+          seen: false,
+          lastBubX: 0,
+          lastBubY: 0,
+          live: 0,
+          raf: 0,
+          last: 0,
+        };
+        const fxAbort = new AbortController();
+
+        function spawnBubble(x, y, burst) {
+          if (fx.live >= 26) return;
+          const bubble = document.createElement("span");
+          bubble.className =
+            "cursor-bubble" +
+            (Math.random() < 0.45 ? " cursor-bubble--cyan" : "");
+          const size = burst ? 4 + Math.random() * 6 : 6 + Math.random() * 9;
+          const dx =
+            (burst ? (Math.random() - 0.5) * 88 : (Math.random() - 0.5) * 36) |
+            0;
+          const rise =
+            (burst ? 10 + Math.random() * 44 : 22 + Math.random() * 22) | 0;
+          const dur = burst
+            ? 0.65 + Math.random() * 0.3
+            : 0.8 + Math.random() * 0.45;
+          bubble.style.cssText =
+            `--bub-x:${x}px;--bub-y:${y}px;--bub-dx:${dx}px;` +
+            `--bub-rise:${rise}px;width:${size.toFixed(1)}px;` +
+            `height:${size.toFixed(1)}px;--bub-dur:${dur.toFixed(2)}s;` +
+            `--bub-op:${burst ? 0.75 : 0.55}`;
+          document.body.appendChild(bubble);
+          fx.live += 1;
+          bubble.addEventListener(
+            "animationend",
+            () => {
+              bubble.remove();
+              fx.live -= 1;
+            },
+            { once: true },
+          );
+        }
+
+        function fxShow(on) {
+          fxGlow.classList.toggle("is-on", on);
+          fxRing.classList.toggle("is-on", on);
+          fxDot.classList.toggle("is-on", on);
+        }
+
+        function fxTick(t) {
+          const dt = Math.min(Math.max((t - fx.last) / 1000, 0.0001), 0.032);
+          fx.last = t;
+          [fx.rx, fx.vrx] = springStep(fx.rx, fx.vrx, fx.x, 150, 19, 0.9, dt);
+          [fx.ry, fx.vry] = springStep(fx.ry, fx.vry, fx.y, 150, 19, 0.9, dt);
+          fx.gx += (fx.x - fx.gx) * 0.07;
+          fx.gy += (fx.y - fx.gy) * 0.07;
+          fxDot.style.transform = `translate3d(${fx.x}px, ${fx.y}px, 0)`;
+          fxRing.style.transform = `translate3d(${fx.rx.toFixed(2)}px, ${fx.ry.toFixed(2)}px, 0)`;
+          fxGlow.style.transform = `translate3d(${fx.gx.toFixed(1)}px, ${fx.gy.toFixed(1)}px, 0)`;
+          const settled =
+            Math.abs(fx.rx - fx.x) < 0.05 &&
+            Math.abs(fx.vrx) < 0.05 &&
+            Math.abs(fx.ry - fx.y) < 0.05 &&
+            Math.abs(fx.vry) < 0.05 &&
+            Math.abs(fx.gx - fx.x) < 0.5 &&
+            Math.abs(fx.gy - fx.y) < 0.5;
+          fx.raf = settled ? 0 : requestAnimationFrame(fxTick);
+        }
+        function fxWake() {
+          if (!fx.raf) {
+            fx.last = performance.now();
+            fx.raf = requestAnimationFrame(fxTick);
+          }
+        }
+
+        window.addEventListener(
+          "pointermove",
+          (event) => {
+            if (event.pointerType === "touch") return;
+            fx.x = event.clientX;
+            fx.y = event.clientY;
+            if (!fx.seen) {
+              fx.seen = true;
+              fx.rx = fx.x;
+              fx.ry = fx.y;
+              fx.gx = fx.x;
+              fx.gy = fx.y;
+              fxShow(true);
+              // Hide the native cursor only once the custom one has a position.
+              document.documentElement.classList.add("cursor-fancy");
+            }
+            if (Math.hypot(fx.x - fx.lastBubX, fx.y - fx.lastBubY) > 70) {
+              fx.lastBubX = fx.x;
+              fx.lastBubY = fx.y;
+              spawnBubble(fx.x, fx.y, false);
+            }
+            fxWake();
+          },
+          { passive: true, signal: fxAbort.signal },
+        );
+
+        document.addEventListener(
+          "pointerover",
+          (event) => {
+            if (event.pointerType === "touch") return;
+            const mode = event.target.closest("input, textarea, select")
+              ? "text"
+              : event.target.closest(
+                  "a, button, .tech-chip, summary, [role='switch']",
+                )
+                ? "hover"
+                : "";
+            if (fxRing.dataset.mode !== mode) {
+              fxRing.dataset.mode = mode;
+              fxDot.dataset.mode = mode;
+            }
+          },
+          { signal: fxAbort.signal },
+        );
+
+        window.addEventListener(
+          "pointerdown",
+          (event) => {
+            if (event.pointerType === "touch") return;
+            fxRing.classList.add("is-press");
+            fxDot.classList.add("is-press");
+            for (let i = 0; i < 6; i += 1)
+              spawnBubble(event.clientX, event.clientY, true);
+          },
+          { signal: fxAbort.signal },
+        );
+        window.addEventListener(
+          "pointerup",
+          () => {
+            fxRing.classList.remove("is-press");
+            fxDot.classList.remove("is-press");
+          },
+          { signal: fxAbort.signal },
+        );
+        window.addEventListener(
+          "pointerout",
+          (event) => {
+            if (!event.relatedTarget) fxShow(false);
+          },
+          { signal: fxAbort.signal },
+        );
+        window.addEventListener(
+          "blur",
+          () => fxShow(false),
+          { signal: fxAbort.signal },
+        );
+
+        motionPreference.addEventListener("change", (event) => {
+          if (!event.matches) return;
+          fxAbort.abort();
+          if (fx.raf) cancelAnimationFrame(fx.raf);
+          fxGlow.remove();
+          fxRing.remove();
+          fxDot.remove();
+          document.documentElement.classList.remove("cursor-fancy");
         });
       }
 
