@@ -86,3 +86,20 @@ The `motion-and-glass` style block contains the latest effects:
 Decorative animations run continuously by default, with no pause/play button or saved pause state. Operating-system reduced-motion settings are still respected. Content stays visible with reduced motion enabled or JavaScript disabled. The spotlight is limited to fine-pointer devices; animation frames are scheduled only on pointer movement.
 
 Test coverage includes real delayed-image loading and skeleton cleanup, continuous animation, reduced motion, theme persistence, navigation, the contact form, and no-JavaScript visibility.
+
+
+## Premium UI pass
+
+A layered `premium` style block (after `motion-and-glass`, so it wins the cascade) plus small script additions sharpen the whole page while keeping the electric blue/cyan identity:
+
+- **Indexed sections:** every section eyebrow now carries a numbered gradient chip (01–05), and one keyword per heading uses the animated blue→cyan gradient text treatment.
+- **Stats:** the About metrics are compact gradient cards whose numbers count up once when scrolled into view (numbers stay final without JavaScript and with reduced motion).
+- **Experience:** company monogram chip, a live green pulse on "PRESENT", and numbered point markers instead of arrows.
+- **Skills & profiles:** letter icons replaced with inline SVG icons inside gradient chips (all inline, still no external assets).
+- **Projects:** cursor-following spotlight on cards, faint texture grid in each project's artwork, and the artwork title slides on hover.
+- **Service filters:** pressed state gains a gradient background and a filled gradient icon chip.
+- **Contact:** soft-glow top hairline and ambient orb on the panel, contact links as glass mini-cards that slide on hover, larger inputs with a focus ring.
+- **Micro-interactions:** header gains a shadow after scrolling, gradient nav underline, button press feedback, staggered mobile-menu entrance, and scroll reveals now include a soft focus (blur) pull.
+- **Fixes:** the "Services" nav link now targets the real filter grid (`id="services"`), the merged experience bullet was split into two, a missing space in the diploma line was fixed, and ~110 lines of dead CSS from the old olive/green design were removed.
+
+All additions respect reduced motion, both themes, print styles, keyboard focus, and the no-build/no-external-dependency constraints.
