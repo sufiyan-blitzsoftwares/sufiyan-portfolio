@@ -64,7 +64,7 @@ The portfolio now contains nine project cards. The Skills section also includes 
 
 ## Electric blue/cyan redesign
 - Light mode uses cool white surfaces and electric-blue accents; dark mode uses midnight navy and cyan/blue accents.
-- The header theme button works on mobile and desktop, initially follows the operating system, and remembers a visitor’s choice in localStorage when available. It also works when storage is blocked.
+- **Header theme control:** a squishy spring-animated switch in the header (moon → sun). It works on mobile and desktop, supports drag and keyboard, initially follows the operating system, and remembers a visitor’s choice in localStorage when available. It also works when storage is blocked.
 - Blue/cyan hover treatments, animated button highlights, card elevation, and icon interactions are included. Floating hero labels and one-time scroll reveals respect the visitor’s reduced-motion preference. Touch devices do not rely on hover effects.
 - Responsive layouts were checked at 320, 375, 390, 430, 740, 768, 820, 1024, 1280, 1440, and 1920 CSS pixels in both light and dark mode. No horizontal page overflow was found in these tests.
 
@@ -103,6 +103,7 @@ A layered `premium` style block (after `motion-and-glass`, so it wins the cascad
 - **Service filters:** pressed state gains a gradient background and a filled gradient icon chip.
 - **Contact:** soft-glow top hairline and ambient orb on the panel, contact links as glass mini-cards that slide on hover, larger inputs with a focus ring.
 - **Micro-interactions:** header gains a shadow after scrolling, gradient nav underline, button press feedback, staggered mobile-menu entrance, and scroll reveals now include a soft focus (blur) pull.
+- **Squish switch theme toggle:** the old moon/sun button is now a vanilla port of React Bits' [SquishSwitch](https://reactbits.dev/micro/squish-switch) — a 76×38 switch with rubber-band thumb physics (settle spring with overshoot, velocity-driven stretch up to 36%, hover swell 1.035), drag-to-flip past the middle, tap slop, Escape-to-cancel, and a moon→sun crossfade inside the thumb. Colors are the component defaults (`#27272a`/`#f5f5f5` track, `#4e4e51`/`#27272a` thumb, 320 ms color fade); it keeps `role="switch"` + `aria-checked`, jumps instantly and never stretches under reduced motion, and no React or motion library was added — the springs are integrated in plain JS.
 - **Fixes:** the "Services" nav link now targets the real filter grid (`id="services"`), the merged experience bullet was split into two, a missing space in the diploma line was fixed, and ~110 lines of dead CSS from the old olive/green design were removed.
 
 All additions respect reduced motion, both themes, print styles, keyboard focus, and the no-build/no-external-dependency constraints.

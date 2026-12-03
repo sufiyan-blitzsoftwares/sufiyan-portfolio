@@ -1247,37 +1247,6 @@
       .mobile-nav .nav-link {
         padding: 9px 2px;
       }
-      .theme-toggle {
-        height: 42px;
-        border: 1px solid var(--line);
-        border-radius: 10px;
-        background: var(--surface);
-        color: var(--ink);
-        padding: 0 12px;
-        display: inline-flex;
-        gap: 8px;
-        align-items: center;
-        font-size: 11px;
-        font-weight: 600;
-        transition:
-          box-shadow 0.2s,
-          border-color 0.2s,
-          transform 0.2s;
-      }
-      .theme-toggle:hover {
-        border-color: var(--accent);
-        box-shadow: 0 0 0 4px var(--glow);
-        transform: translateY(-1px);
-      }
-      .sun-icon {
-        display: none;
-      }
-      [data-theme="dark"] .sun-icon {
-        display: inline-block;
-      }
-      [data-theme="dark"] .moon-icon {
-        display: none;
-      }
       .hero {
         padding-top: 75px;
       }
@@ -1888,12 +1857,6 @@
         .nav-inner {
           gap: 14px;
         }
-        .theme-toggle {
-          padding: 0 10px;
-        }
-        .theme-label {
-          display: none;
-        }
         .floating-tag {
           padding: 10px 12px;
         }
@@ -1944,14 +1907,6 @@
         }
         .nav-actions {
           gap: 9px;
-        }
-        .theme-toggle {
-          width: 44px;
-          justify-content: center;
-          padding: 0;
-        }
-        .theme-label {
-          display: none;
         }
         .skill-card:hover,
         .project-card:hover,
@@ -2063,7 +2018,7 @@
           background: #fff;
           color: #111;
         }
-        .theme-toggle,
+        .squish-switch,
         .portrait-stage {
           display: none;
         }
@@ -3128,6 +3083,107 @@
         transform: translateY(-1px) scale(0.98);
       }
 
+      /* Squish switch theme toggle — vanilla port of React Bits' SquishSwitch.
+         Geometry: 76x38 track, 4px inset, 30px thumb; physics lives in the script. */
+      .squish-switch {
+        --ss-w: 76px;
+        --ss-h: 38px;
+        --ss-inset: 4px;
+        --ss-thumb: 30px;
+        --ss-r: 19px;
+        --ss-thumb-r: 15px;
+        --ss-track: #27272a;
+        --ss-track-on: #f5f5f5;
+        --ss-thumb-color: #4e4e51;
+        --ss-thumb-on: #27272a;
+        --ss-fade: 320ms;
+        position: relative;
+        display: inline-block;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        background: none;
+        cursor: pointer;
+        touch-action: pan-y;
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-touch-callout: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .squish-switch::after {
+        content: "";
+        position: absolute;
+        inset: -8px;
+      }
+      .squish-switch[data-held] {
+        cursor: grabbing;
+      }
+      .squish-switch:focus {
+        outline: none;
+      }
+      .squish-switch:focus-visible {
+        outline: 3px solid var(--accent);
+        outline-offset: 4px;
+      }
+      .squish-switch__track {
+        position: relative;
+        display: block;
+        width: var(--ss-w);
+        height: var(--ss-h);
+        border-radius: var(--ss-r);
+        background: var(--ss-track);
+        transition: background-color var(--ss-fade) ease;
+      }
+      .squish-switch[data-on] .squish-switch__track {
+        background: var(--ss-track-on);
+      }
+      .squish-switch__thumb {
+        position: absolute;
+        top: var(--ss-inset);
+        left: 0;
+        width: var(--ss-thumb);
+        height: var(--ss-thumb);
+        border-radius: var(--ss-thumb-r);
+        background: var(--ss-thumb-color);
+        transition: background-color var(--ss-fade) ease;
+        display: grid;
+        place-items: center;
+        will-change: transform;
+      }
+      .squish-switch[data-on] .squish-switch__thumb {
+        background: var(--ss-thumb-on);
+      }
+      .thumb-icon {
+        grid-area: 1 / 1;
+        color: #e4e4e7;
+        transition:
+          opacity var(--ss-fade) ease,
+          transform var(--ss-fade) ease;
+      }
+      .thumb-icon-moon {
+        opacity: 1;
+        transform: rotate(0deg);
+      }
+      .thumb-icon-sun {
+        opacity: 0;
+        transform: rotate(-90deg) scale(0.6);
+      }
+      .squish-switch[data-on] .thumb-icon-moon {
+        opacity: 0;
+        transform: rotate(90deg) scale(0.6);
+      }
+      .squish-switch[data-on] .thumb-icon-sun {
+        opacity: 1;
+        transform: rotate(0deg);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .squish-switch__track,
+        .squish-switch__thumb,
+        .thumb-icon {
+          transition-duration: 1ms;
+        }
+      }
+
       /* Mobile menu entrance (safe: styles live only inside the animation). */
       .mobile-nav:not([hidden]) {
         animation: menu-in 0.22s ease both;
@@ -3249,41 +3305,47 @@
         </nav>
         <div class="nav-actions">
           <button
-            class="theme-toggle"
+            class="squish-switch"
             id="theme-toggle"
             type="button"
+            role="switch"
+            aria-checked="false"
             aria-label="Switch to dark mode"
-            aria-pressed="false"
             title="Switch color theme"
           >
-            <svg
-              class="moon-icon"
-              width="18"
-              height="18"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.7"
-              aria-hidden="true"
-            >
-              <path d="M20.9 13A8.9 8.9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z" />
-            </svg>
-            <svg
-              class="sun-icon"
-              width="18"
-              height="18"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.7"
-              aria-hidden="true"
-            >
-              <circle cx="12" cy="12" r="4" />
-              <path
-                d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"
-              />
-            </svg>
-            <span class="theme-label">Dark</span>
+            <span class="squish-switch__track" aria-hidden="true">
+              <span class="squish-switch__thumb">
+                <svg
+                  class="thumb-icon thumb-icon-moon"
+                  width="15"
+                  height="15"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  aria-hidden="true"
+                >
+                  <path d="M20.9 13A8.9 8.9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z" />
+                </svg>
+                <svg
+                  class="thumb-icon thumb-icon-sun"
+                  width="15"
+                  height="15"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="12" cy="12" r="4" />
+                  <path
+                    d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"
+                  />
+                </svg>
+              </span>
+            </span>
           </button>
           <button
             class="menu-toggle text-sm"
@@ -4342,11 +4404,228 @@
           localStorage.getItem("portfolio-theme"),
         );
       } catch (_) {}
+
+      // Squish switch engine — vanilla port of React Bits' SquishSwitch physics
+      // (settle spring with overshoot, velocity-driven stretch, hover swell, drag).
+      const squishTrack = themeButton.querySelector(".squish-switch__track");
+      const squishThumb = themeButton.querySelector(".squish-switch__thumb");
+      const SS = {
+        width: 76,
+        inset: Math.max(3, Math.round(38 * 0.11)), // 4px
+        thumb: 38 - Math.max(3, Math.round(38 * 0.11)) * 2, // 30px
+        kSettle: 170, // speed 50 → stiffness 170 - (50 - 50) * 1.1
+        cSettle: 21.5,
+        mSettle: 0.9,
+        kFlow: 320,
+        cFlow: 40,
+        mFlow: 0.6,
+        kSwell: 520,
+        cSwell: 34,
+        mSwell: 0.6,
+        maxStretch: 0.4,
+        stretchSpeed: 600,
+        gain: 36 / 100, // stretch 36
+        hoverScale: 1.035,
+      };
+      SS.min = SS.inset;
+      SS.max = SS.width - SS.inset - SS.thumb;
+      SS.mid = (SS.min + SS.max) / 2;
+      const darkAtStart = document.documentElement.dataset.theme === "dark";
+      const sq = {
+        x: darkAtStart ? SS.max : SS.min,
+        vx: 0,
+        flow: 0,
+        vflow: 0,
+        swell: 1,
+        vswell: 0,
+        hoverTarget: 1,
+        dragging: false,
+        grip: null,
+        skipClick: false,
+        prevX: 0,
+        lastT: 0,
+        raf: 0,
+      };
+      squishThumb.style.transform = `translateX(${sq.x}px)`;
+
+      function springStep(pos, vel, target, k, c, m, dt) {
+        const steps = Math.max(1, Math.ceil(dt / (1 / 240)));
+        const h = dt / steps;
+        for (let i = 0; i < steps; i += 1) {
+          const a = (-k * (pos - target) - c * vel) / m;
+          vel += a * h;
+          pos += vel * h;
+        }
+        return [pos, vel];
+      }
+      const squishIsOn = () => themeButton.hasAttribute("data-on");
+      const squishStretchOf = (v) =>
+        1 +
+        Math.min(SS.maxStretch, Math.abs(v) / SS.stretchSpeed) *
+          (motionPreference.matches ? 0 : SS.gain);
+      function squishTick(t) {
+        const dt = Math.min(Math.max((t - sq.lastT) / 1000, 0.0001), 0.032);
+        sq.lastT = t;
+        const target = squishIsOn() ? SS.max : SS.min;
+        if (motionPreference.matches && !sq.dragging) {
+          sq.x = target;
+          sq.vx = 0;
+        } else if (sq.dragging) {
+          sq.vx = (sq.x - sq.prevX) / dt;
+        } else {
+          [sq.x, sq.vx] = springStep(
+            sq.x,
+            sq.vx,
+            target,
+            SS.kSettle,
+            SS.cSettle,
+            SS.mSettle,
+            dt,
+          );
+        }
+        [sq.flow, sq.vflow] = springStep(
+          sq.flow,
+          sq.vflow,
+          sq.vx,
+          SS.kFlow,
+          SS.cFlow,
+          SS.mFlow,
+          dt,
+        );
+        [sq.swell, sq.vswell] = springStep(
+          sq.swell,
+          sq.vswell,
+          sq.hoverTarget,
+          SS.kSwell,
+          SS.cSwell,
+          SS.mSwell,
+          dt,
+        );
+        sq.prevX = sq.x;
+        const stretch = squishStretchOf(sq.flow);
+        squishThumb.style.transform = `translateX(${sq.x}px) scaleX(${
+          stretch * sq.swell
+        }) scaleY(${sq.swell / stretch})`;
+        const settled =
+          !sq.dragging &&
+          Math.abs(sq.x - target) < 0.001 &&
+          Math.abs(sq.vx) < 0.01 &&
+          Math.abs(sq.flow) < 0.01 &&
+          Math.abs(sq.vflow) < 0.01 &&
+          Math.abs(sq.swell - sq.hoverTarget) < 0.001 &&
+          Math.abs(sq.vswell) < 0.01;
+        sq.raf = settled ? 0 : requestAnimationFrame(squishTick);
+      }
+      function squishWake() {
+        if (!sq.raf) {
+          sq.lastT = performance.now();
+          sq.prevX = sq.x;
+          sq.raf = requestAnimationFrame(squishTick);
+        }
+      }
+      function squishLocalX(clientX) {
+        const rect = squishTrack.getBoundingClientRect();
+        const scale = rect.width / (squishTrack.offsetWidth || rect.width) || 1;
+        return (clientX - rect.left) / scale;
+      }
+      // All theme changes flow through here, so drag, click, and key share one path.
+      function themeRequestChange(next) {
+        if (next === (document.documentElement.dataset.theme === "dark")) return;
+        explicitTheme = true;
+        applyTheme(next ? "dark" : "light");
+        try {
+          localStorage.setItem("portfolio-theme", next ? "dark" : "light");
+        } catch (_) {}
+      }
+      themeButton.addEventListener("pointerdown", (event) => {
+        if (sq.grip || event.button !== 0) return;
+        sq.grip = {
+          id: event.pointerId,
+          grab: null,
+          moved: false,
+          startX: event.clientX,
+          onAtPress: squishIsOn(),
+          slop: event.pointerType === "touch" ? 8 : 4,
+        };
+        try {
+          themeButton.setPointerCapture(event.pointerId);
+        } catch (_) {}
+        sq.dragging = true;
+        themeButton.setAttribute("data-held", "");
+        squishWake();
+      });
+      themeButton.addEventListener("pointermove", (event) => {
+        const g = sq.grip;
+        if (!g || g.id !== event.pointerId) return;
+        const localX = squishLocalX(event.clientX);
+        if (g.grab === null) {
+          g.grab = localX - sq.x;
+          return;
+        }
+        if (!g.moved && Math.abs(event.clientX - g.startX) > g.slop)
+          g.moved = true;
+        if (!g.moved) return;
+        sq.x = Math.min(SS.max, Math.max(SS.min, localX - g.grab));
+        // Crossing the middle flips the theme mid-drag, like the original switch.
+        themeRequestChange(sq.x > SS.mid);
+        squishWake();
+      });
+      function squishRelease(event, cancelled) {
+        const g = sq.grip;
+        if (!g || g.id !== event.pointerId) return;
+        sq.grip = null;
+        try {
+          themeButton.releasePointerCapture(event.pointerId);
+        } catch (_) {}
+        if (cancelled) themeRequestChange(g.onAtPress);
+        else if (!g.moved) themeRequestChange(!squishIsOn());
+        sq.skipClick = true;
+        setTimeout(() => {
+          sq.skipClick = false;
+        }, 0);
+        sq.dragging = false;
+        themeButton.removeAttribute("data-held");
+        squishWake();
+      }
+      themeButton.addEventListener("pointerup", (event) => {
+        squishRelease(event, false);
+      });
+      themeButton.addEventListener("pointercancel", (event) => {
+        squishRelease(event, true);
+      });
+      themeButton.addEventListener("pointerenter", (event) => {
+        if (event.pointerType === "mouse") {
+          sq.hoverTarget = SS.hoverScale;
+          squishWake();
+        }
+      });
+      themeButton.addEventListener("pointerleave", () => {
+        sq.hoverTarget = 1;
+        squishWake();
+      });
+      themeButton.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && sq.grip) {
+          squishRelease(
+            { pointerId: sq.grip.id, currentTarget: themeButton },
+            true,
+          );
+        }
+      });
+      themeButton.addEventListener("click", () => {
+        // Clicks after a pointer release are duplicates; keys and assistive tech land here.
+        if (sq.skipClick) {
+          sq.skipClick = false;
+          return;
+        }
+        themeRequestChange(!squishIsOn());
+      });
+      motionPreference.addEventListener("change", () => squishWake());
+
       function applyTheme(theme) {
         document.documentElement.dataset.theme = theme;
         document.documentElement.style.colorScheme = theme;
         const isDark = theme === "dark";
-        themeButton.setAttribute("aria-pressed", String(isDark));
+        themeButton.setAttribute("aria-checked", String(isDark));
         themeButton.setAttribute(
           "aria-label",
           isDark ? "Switch to light mode" : "Switch to dark mode",
@@ -4354,23 +4633,13 @@
         themeButton.title = isDark
           ? "Switch to light mode"
           : "Switch to dark mode";
-        themeButton.querySelector(".theme-label").textContent = isDark
-          ? "Light"
-          : "Dark";
+        themeButton.toggleAttribute("data-on", isDark);
         document.querySelector('meta[name="theme-color"]').content = isDark
           ? "#080f1e"
           : "#f5f8ff";
+        squishWake();
       }
       applyTheme(document.documentElement.dataset.theme || "light");
-      themeButton.addEventListener("click", () => {
-        const next =
-          document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-        explicitTheme = true;
-        applyTheme(next);
-        try {
-          localStorage.setItem("portfolio-theme", next);
-        } catch (_) {}
-      });
       systemTheme.addEventListener("change", (event) => {
         if (!explicitTheme) applyTheme(event.matches ? "dark" : "light");
       });
